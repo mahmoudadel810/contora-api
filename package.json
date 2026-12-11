@@ -6,6 +6,9 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "config": {
     "mongodbMemoryServer": {
       "version": "8.2.6"
@@ -13,6 +16,7 @@
   },
   "scripts": {
     "build": "nest build",
+    "build:vercel": "nest build && node_modules/esbuild/bin/esbuild serverless/handler.js --bundle --platform=node --format=esm --target=node22 --outfile=.vercel-bundle/handler.mjs --banner:js=\"import { createRequire as __bundleCreateRequire } from 'node:module'; const require = __bundleCreateRequire(import.meta.url);\" --external:@nestjs/microservices --external:@nestjs/websockets --external:@nestjs/platform-socket.io --external:@fastify/static --external:class-transformer --external:class-validator --external:kerberos --external:mongodb-client-encryption --external:snappy --external:@mongodb-js/zstd --external:@aws-sdk/credential-providers --external:gcp-metadata --external:socks --external:aws4 --external:mongoose --external:mongodb --external:bson",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
@@ -56,6 +60,7 @@
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
+    "esbuild": "^0.28.2",
     "mongodb-memory-server": "^11.3.0",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
