@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { Global, Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { getConnectionToken, MongooseModule } from '@nestjs/mongoose';
+import type { Connection } from 'mongoose';
 import { MulterModule } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { APP_CONFIG, type AppConfig } from '../config/env.js';
@@ -8,6 +9,7 @@ import { Blob, BlobSchema } from './blob.schema.js';
 import { BlobsRepository } from './blobs.repository.js';
 import { BlobsService } from './blobs.service.js';
 import { FILE_STORAGE } from './file-storage.js';
+import { GridFsFileStorage } from './gridfs-file-storage.js';
 import { LocalFileStorage } from './local-file-storage.js';
 
 @Global()
@@ -25,8 +27,11 @@ import { LocalFileStorage } from './local-file-storage.js';
   providers: [
     {
       provide: FILE_STORAGE,
-      inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) => new LocalFileStorage(config.STORAGE_DIR),
+      inject: [APP_CONFIG, getConnectionToken()],
+      useFactory: (config: AppConfig, connection: Connection) =>
+        config.STORAGE_DRIVER === 'gridfs'
+          ? new GridFsFileStorage(connection.db!)
+          : new LocalFileStorage(config.STORAGE_DIR),
     },
     BlobsRepository,
     BlobsService,

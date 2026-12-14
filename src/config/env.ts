@@ -55,6 +55,8 @@ export const envSchema = z
     ALLOW_INSECURE_COOKIES: booleanFlag,
     FRONTEND_URL: z.url().default('http://localhost:4300'),
     STORAGE_DIR: z.string().min(1).default('./storage'),
+    // 'gridfs' keeps uploaded files in MongoDB, for hosts without a persistent disk (Vercel)
+    STORAGE_DRIVER: z.enum(['local', 'gridfs']).default('local'),
     MAX_UPLOAD_MB: z.coerce.number().positive().default(100),
     INVITATION_TTL_DAYS: z.coerce.number().int().positive().default(7),
     AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
